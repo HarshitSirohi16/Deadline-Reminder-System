@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeadlineTrack — Smart Academic Deadline Manager</title>
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- React 18 & ReactDOM 18 -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <!-- Babel for running JSX in-browser -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Outfit', sans-serif;
+      
+      /* Colors - Light Mode */
+      --bg-app: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+      --border: #e2e8f0;
+      --border-focus: #3b82f6;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 4px 6px -1px rgba(15, 23, 42, 0.02);
+      --shadow-lg: 0 12px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.03);
+      --accent: #2563eb;
+      --accent-light: rgba(37, 99, 235, 0.08);
+      --accent-hover: #1d4ed8;
+      
+      /* Priority specific colors */
+      --prio-high: #ef4444;
+      --prio-medium: #f59e0b;
+      --prio-low: #10b981;
+      
+      /* Badges and tags - Light */
+      --badge-assignment-bg: #eff6ff;
+      --badge-assignment-text: #1d4ed8;
+      --badge-assignment-border: #bfdbfe;
+      
+      --badge-exam-bg: #fef2f2;
+      --badge-exam-text: #b91c1c;
+      --badge-exam-border: #fecaca;
+      
+      --badge-project-bg: #ecfdf5;
+      --badge-project-text: #047857;
+      --badge-project-border: #a7f3d0;
+      
+      --badge-quiz-bg: #fffbeb;
+      --badge-quiz-text: #b45309;
+      --badge-quiz-border: #fde68a;
+    }
+
+    body.dark {
+      /* Colors - Dark Mode */
+      --bg-app: linear-gradient(135deg, #090d16 0%, #111827 100%);
+      --bg-card: #151f32;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-tertiary: #64748b;
+      --border: #1e293b;
+      --border-focus: #3b82f6;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 20px -2px rgba(0, 0, 0, 0.3), 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 12px 30px -4px rgba(0, 0, 0, 0.4), 0 4px 12px -2px rgba(0, 0, 0, 0.2);
+      --accent: #3b82f6;
+      --accent-light: rgba(59, 130, 246, 0.15);
+      --accent-hover: #60a5fa;
+      
+      /* Badges and tags - Dark */
+      --badge-assignment-bg: rgba(59, 130, 246, 0.15);
+      --badge-assignment-text: #60a5fa;
+      --badge-assignment-border: rgba(59, 130, 246, 0.3);
+      
+      --badge-exam-bg: rgba(239, 68, 68, 0.15);
+      --badge-exam-text: #f87171;
+      --badge-exam-border: rgba(239, 68, 68, 0.3);
+      
+      --badge-project-bg: rgba(16, 185, 129, 0.15);
+      --badge-project-text: #34d399;
+      --badge-project-border: rgba(16, 185, 129, 0.3);
+      
+      --badge-quiz-bg: rgba(245, 158, 11, 0.15);
+      --badge-quiz-text: #fbbf24;
+      --badge-quiz-border: rgba(245, 158, 11, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    body {
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Core container */
+    .app-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-tertiary);
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    /* Card styling */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      padding: 24px;
+      margin-bottom: 24px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Form Inputs */
+    .input-field {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3.5px var(--accent-light);
+    }
+
+    /* Button styles */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      font-family: var(--font-body);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+    
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover {
+      background: var(--border);
+      color: var(--text-primary);
+    }
+
+    /* Tab Controls */
+    .tab-nav {
+      display: flex;
+      gap: 6px;
+      background: var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      width: fit-content;
+      margin-top: 16px;
+    }
+
+    .tab-button {
+      padding: 8px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+
+    .tab-button.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Badge indicators */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid;
+    }
+
+    .badge-assignment {
+      background: var(--badge-assignment-bg);
+      color: var(--badge-assignment-text);
+      border-color: var(--badge-assignment-border);
+    }
+
+    .badge-exam {
+      background: var(--badge-exam-bg);
+      color: var(--badge-exam-text);
+      border-color: var(--badge-exam-border);
+    }
+
+    .badge-project {
+      background: var(--badge-project-bg);
+      color: var(--badge-project-text);
+      border-color: var(--badge-project-border);
+    }
+
+    .badge-quiz {
+      background: var(--badge-quiz-bg);
+      color: var(--badge-quiz-text);
+      border-color: var(--badge-quiz-border);
+    }
+
+    /* Interactive List Filters */
+    .filter-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--text-tertiary);
+    }
+
+    .filter-pill.active {
+      background: var(--accent-light);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Modal layout with animation */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 20px;
+      width: 550px;
+      max-width: 90vw;
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: var(--font-heading);
+      line-height: 1;
+    }
+
+    /* Dynamic progress indicator bar */
+    .progress-bar-container {
+      height: 8px;
+      background: var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 10px;
+      transition: width 0.4s cubic-bezier(0.1, 0.8, 0.25, 1);
+    }
+
+    /* Micro animations */
+    .hover-lift {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    
+    .hover-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header component styles */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .user-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    /* Custom select style */
+    .status-select {
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-weight: 500;
+      cursor: pointer;
+      font-family: var(--font-body);
+    }
+
+    .status-select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React code starts -->
+  <script type="text/babel">
+    const { useState, useEffect, useCallback, useMemo } = React;
+
+    // ─── LOCAL STORAGE DATABASE LAYER ──────────────────────────────────────────
+    const STORAGE_KEY = "deadline_track_db_v1";
+
+    const defaultStore = {
+      users: [{ id: 1, name: "Alex Johnson", email: "alex@university.edu", course: "Computer Science, 3rd Year" }],
+      tasks: [
+        { id: 1, userId: 1, title: "Data Structures Assignment", subject: "CS301", type: "assignment", dueDate: "", priority: "high", status: "pending", description: "Implement a Red-Black Tree with insertion and deletion.", createdAt: new Date().toISOString() },
+        { id: 2, userId: 1, title: "Mid-Semester Exam", subject: "MATH201", type: "exam", dueDate: "", priority: "high", status: "pending", description: "Chapters 1-6: Calculus and Linear Algebra.", createdAt: new Date().toISOString() },
+        { id: 3, userId: 1, title: "Operating Systems Lab Report", subject: "CS302", type: "project", dueDate: "", priority: "medium", status: "in-progress", description: "Document your process scheduling simulation.", createdAt: new Date().toISOString() },
+        { id: 4, userId: 1, title: "English Essay - Industrial Revolution", subject: "ENG101", type: "assignment", dueDate: "", priority: "low", status: "completed", description: "1500-word analytical essay.", createdAt: new Date().toISOString() },
+        { id: 5, userId: 1, title: "Database Design Project", subject: "CS401", type: "project", dueDate: "", priority: "medium", status: "pending", description: "Design an ER diagram and normalize to 3NF.", createdAt: new Date().toISOString() },
+      ],
+      nextTaskId: 6,
+    };
+
+    const loadDB = () => {
+      try {
+        const data = localStorage.getItem(STORAGE_KEY);
+        if (data) {
+          return JSON.parse(data);
+        }
+      } catch (e) {
+        console.error("Failed to load local DB", e);
+      }
+      
+      // Auto-offset dates for demo purposes so they stay current relative to today
+      const todayMs = Date.now();
+      const updatedTasks = defaultStore.tasks.map(t => {
+        let offsetDays = 0;
+        if (t.id === 1) offsetDays = 2;
+        else if (t.id === 2) offsetDays = 5;
+        else if (t.id === 3) offsetDays = 8;
+        else if (t.id === 4) offsetDays = -1;
+        else if (t.id === 5) offsetDays = 14;
+        
+        return {
+          ...t,
+          dueDate: new Date(todayMs + offsetDays * 86400000).toISOString().split("T")[0]
+        };
+      });
+
+      return { ...defaultStore, tasks: updatedTasks };
+    };
+
+    const DB = {
+      _store: loadDB(),
+      save() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this._store));
+        } catch (e) {
+          console.error("Failed to save DB", e);
+        }
+      },
+      query(table) { return [...this._store[table]]; },
+      findById(table, id) { return this._store[table].find(r => r.id === id); },
+      insert(table, record) {
+        if (table === "tasks") {
+          record.id = this._store.nextTaskId++;
+          record.createdAt = new Date().toISOString();
+        }
+        this._store[table].push(record);
+        this.save();
+        return record;
+      },
+      update(table, id, changes) {
+        const idx = this._store[table].findIndex(r => r.id === id);
+        if (idx === -1) return null;
+        this._store[table][idx] = { ...this._store[table][idx], ...changes };
+        this.save();
+        return this._store[table][idx];
+      },
+      delete(table, id) {
+        const idx = this._store[table].findIndex(r => r.id === id);
+        if (idx === -1) return false;
+        this._store[table].splice(idx, 1);
+        this.save();
+        return true;
+      },
+    };
+
+    // ─── API SIMULATOR LAYER ───────────────────────────────────────────────────
+    const API = {
+      async delay(ms = 80) { return new Promise(r => setTimeout(r, ms)); },
+      async getTasks(userId = 1) {
+        await this.delay();
+        return { success: true, data: DB.query("tasks").filter(t => t.userId === userId) };
+      },
+      async createTask(payload) {
+        await this.delay();
+        if (!payload.title || !payload.dueDate) return { success: false, error: "Title and due date are required." };
+        const task = DB.insert("tasks", { ...payload, userId: 1, status: "pending" });
+        return { success: true, data: task };
+      },
+      async updateTask(id, changes) {
+        await this.delay();
+        const updated = DB.update("tasks", id, changes);
+        if (!updated) return { success: false, error: "Task not found." };
+        return { success: true, data: updated };
+      },
+      async deleteTask(id) {
+        await this.delay();
+        DB.delete("tasks", id);
+        return { success: true };
+      },
+      async getUser() {
+        await this.delay(30);
+        return { success: true, data: DB.findById("users", 1) };
+      },
+    };
+
+    // ─── UTILITY HELPERS ───────────────────────────────────────────────────────
+    const today = () => new Date().toISOString().split("T")[0];
+    const daysUntil = (dateStr) => {
+      const diff = new Date(dateStr + "T00:00:00") - new Date(today() + "T00:00:00");
+      return Math.ceil(diff / 86400000);
+    };
+    const formatDate = (d) => {
+      if (!d) return "";
+      return new Date(d + "T00:00:00").toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
+    };
+
+    const PRIORITY_COLOR = { high: "#ef4444", medium: "#f59e0b", low: "#10b981" };
+
+    // SVG Crisp Icons
+    const Icons = {
+      Sun: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+      ),
+      Moon: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      ),
+      Calendar: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginRight: 4}}>
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+        </svg>
+      ),
+      Bell: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+        </svg>
+      ),
+      Search: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      ),
+      Edit: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+        </svg>
+      ),
+      Trash: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+        </svg>
+      ),
+      Academic: () => (
+        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{color: '#fff'}}>
+          <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/>
+          <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+        </svg>
+      )
+    };
+
+    function Badge({ type }) {
+      return (
+        <span className={`badge badge-${type}`}>
+          {type}
+        </span>
+      );
+    }
+
+    function PriorityDot({ level }) {
+      return (
+        <span style={{ 
+          display: "inline-block", 
+          width: 8, 
+          height: 8, 
+          borderRadius: "50%", 
+          background: PRIORITY_COLOR[level] || "#888", 
+          marginRight: 6 
+        }} />
+      );
+    }
+
+    function DaysChip({ days }) {
+      let bg, color, label;
+      if (days < 0) { 
+        bg = "rgba(100, 116, 139, 0.12)"; 
+        color = "var(--text-tertiary)"; 
+        label = "Overdue"; 
+      }
+      else if (days === 0) { 
+        bg = "rgba(239, 68, 68, 0.12)"; 
+        color = "var(--prio-high)"; 
+        label = "Due Today"; 
+      }
+      else if (days <= 2) { 
+        bg = "rgba(239, 68, 68, 0.12)"; 
+        color = "var(--prio-high)"; 
+        label = `${days}d left`; 
+      }
+      else if (days <= 5) { 
+        bg = "rgba(245, 158, 11, 0.12)"; 
+        color = "var(--prio-medium)"; 
+        label = `${days}d left`; 
+      }
+      else { 
+        bg = "rgba(16, 185, 129, 0.12)"; 
+        color = "var(--prio-low)"; 
+        label = `${days}d left`; 
+      }
+      return (
+        <span style={{ 
+          background: bg, 
+          color, 
+          borderRadius: 8, 
+          padding: "3px 10px", 
+          fontSize: 12, 
+          fontWeight: 600,
+          border: `1px solid ${bg}`
+        }}>
+          {label}
+        </span>
+      );
+    }
+
+    // ─── TASK FORM MODAL ──────────────────────────────────────────────────────
+    function TaskModal({ onClose, onSave, initial }) {
+      const [form, setForm] = useState(initial || { title: "", subject: "", type: "assignment", dueDate: "", priority: "medium", description: "" });
+      const [saving, setSaving] = useState(false);
+      const [err, setErr] = useState("");
+
+      const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+
+      const handleSave = async () => {
+        if (!form.title.trim()) { setErr("Title is required."); return; }
+        if (!form.dueDate) { setErr("Due date is required."); return; }
+        setSaving(true);
+        await onSave(form);
+        setSaving(false);
+        onClose();
+      };
+
+      return (
+        <div className="modal-overlay">
+          <div className="modal-container">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+              <h2 style={{ fontSize: 20 }}>{initial ? "Edit Task" : "Add New Task"}</h2>
+              <button onClick={onClose} style={{ background: "none", border: "none", fontSize: 24, cursor: "pointer", color: "var(--text-tertiary)" }}>×</button>
+            </div>
+            
+            {err && (
+              <div style={{ background: "rgba(239,68,68,0.12)", color: "var(--prio-high)", padding: "10px 14px", borderRadius: 8, fontSize: 13.5, marginBottom: 18, fontWeight: 500 }}>
+                {err}
+              </div>
+            )}
+            
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+              <div style={{ gridColumn: "1/-1" }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Title</label>
+                <input className="input-field" value={form.title} onChange={e => set("title", e.target.value)} placeholder="e.g. Data Structures Lab Assignment" />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Subject / Course</label>
+                <input className="input-field" value={form.subject} onChange={e => set("subject", e.target.value)} placeholder="e.g. CS301" />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Type</label>
+                <select className="input-field" value={form.type} onChange={e => set("type", e.target.value)}>
+                  <option value="assignment">Assignment</option>
+                  <option value="exam">Exam</option>
+                  <option value="project">Project</option>
+                  <option value="quiz">Quiz</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Due Date</label>
+                <input type="date" className="input-field" value={form.dueDate} onChange={e => set("dueDate", e.target.value)} />
+              </div>
+              <div>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Priority</label>
+                <select className="input-field" value={form.priority} onChange={e => set("priority", e.target.value)}>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+              <div style={{ gridColumn: "1/-1" }}>
+                <label style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", display: "block", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.05em" }}>Description</label>
+                <textarea className="input-field" style={{ resize: "vertical", minHeight: 80 }} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Write details about requirements, formatting guidelines..." />
+              </div>
+            </div>
+            
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 12, marginTop: 28 }}>
+              <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+              <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
+                {saving ? "Saving..." : "Save Task"}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── TASK CARD ────────────────────────────────────────────────────────────
+    function TaskCard({ task, onStatusChange, onEdit, onDelete }) {
+      const days = daysUntil(task.dueDate);
+      const isDone = task.status === "completed";
+
+      return (
+        <div className="card hover-lift" style={{ 
+          borderLeft: `5px solid ${PRIORITY_COLOR[task.priority] || "#ccc"}`,
+          opacity: isDone ? 0.6 : 1,
+          marginBottom: 12,
+          padding: "18px 20px"
+        }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
+                <Badge type={task.type} />
+                {task.subject && (
+                  <span style={{ 
+                    fontSize: 12, 
+                    color: "var(--text-secondary)", 
+                    fontWeight: 600,
+                    background: "var(--border)",
+                    padding: "2px 8px",
+                    borderRadius: "4px"
+                  }}>{task.subject}</span>
+                )}
+              </div>
+              <p style={{ 
+                margin: "0 0 6px", 
+                fontWeight: 700, 
+                fontSize: 16, 
+                textDecoration: isDone ? "line-through" : "none", 
+                color: "var(--text-primary)" 
+              }}>{task.title}</p>
+              
+              {task.description && (
+                <p style={{ 
+                  margin: "0 0 12px", 
+                  fontSize: 13.5, 
+                  color: "var(--text-secondary)", 
+                  lineHeight: 1.5,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  display: "-webkit-box",
+                  WebkitLineClamp: 2,
+                  WebkitBoxOrient: "vertical"
+                }}>{task.description}</p>
+              )}
+              
+              <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 13, color: "var(--text-secondary)", display: "flex", alignItems: "center" }}>
+                  <Icons.Calendar /> {formatDate(task.dueDate)}
+                </span>
+                {!isDone && <DaysChip days={days} />}
+                <span style={{ fontSize: 12, display: "flex", alignItems: "center", fontWeight: 500 }}>
+                  <PriorityDot level={task.priority} />
+                  <span style={{ color: "var(--text-secondary)", textTransform: "capitalize" }}>{task.priority} priority</span>
+                </span>
+              </div>
+            </div>
+            
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, alignItems: "flex-end", flexShrink: 0 }}>
+              <select
+                value={task.status}
+                onChange={e => onStatusChange(task.id, e.target.value)}
+                className="status-select"
+              >
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+              
+              <div style={{ display: "flex", gap: 6 }}>
+                <button className="btn-icon" onClick={() => onEdit(task)} title="Edit Task" style={{ color: "var(--accent)" }}>
+                  <Icons.Edit />
+                </button>
+                <button className="btn-icon" onClick={() => onDelete(task.id)} title="Delete Task" style={{ color: "var(--prio-high)" }}>
+                  <Icons.Trash />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── STATS ROW ────────────────────────────────────────────────────────────
+    function StatsRow({ tasks }) {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.status === "completed").length;
+      const urgent = tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) <= 2).length;
+      const inProgress = tasks.filter(t => t.status === "in-progress").length;
+
+      // Completion Percentage
+      const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      return (
+        <div style={{ marginBottom: 32 }}>
+          <div className="stats-grid">
+            <div className="stat-card" style={{ borderLeft: "4px solid var(--accent)" }}>
+              <div className="stat-label">Total Tasks</div>
+              <div className="stat-value" style={{ color: "var(--accent)" }}>{total}</div>
+            </div>
+            <div className="stat-card" style={{ borderLeft: "4px solid var(--prio-low)" }}>
+              <div className="stat-label">Completed</div>
+              <div className="stat-value" style={{ color: "var(--prio-low)" }}>{completed}</div>
+            </div>
+            <div className="stat-card" style={{ borderLeft: "4px solid var(--prio-medium)" }}>
+              <div className="stat-label">In Progress</div>
+              <div className="stat-value" style={{ color: "var(--prio-medium)" }}>{inProgress}</div>
+            </div>
+            <div className="stat-card" style={{ borderLeft: "4px solid var(--prio-high)" }}>
+              <div className="stat-label">Urgent (≤2d)</div>
+              <div className="stat-value" style={{ color: "var(--prio-high)" }}>{urgent}</div>
+            </div>
+          </div>
+          
+          <div className="card" style={{ padding: "18px 24px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <span style={{ fontSize: 13, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em" }}>Course Work Completion Progress</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: "var(--accent)" }}>{percentage}% Done</span>
+            </div>
+            <div className="progress-bar-container">
+              <div className="progress-bar-fill" style={{ width: `${percentage}%` }} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── REMINDERS PANEL ──────────────────────────────────────────────────────
+    function RemindersPanel({ tasks }) {
+      const upcoming = useMemo(() => {
+        return tasks
+          .filter(t => t.status !== "completed" && daysUntil(t.dueDate) >= 0 && daysUntil(t.dueDate) <= 7)
+          .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+      }, [tasks]);
+
+      if (upcoming.length === 0) {
+        return (
+          <div className="card" style={{ 
+            background: "rgba(16, 185, 129, 0.08)", 
+            borderColor: "rgba(16, 185, 129, 0.3)", 
+            color: "var(--prio-low)",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            padding: "16px 20px"
+          }}>
+            <span style={{ fontSize: 20 }}>🎉</span>
+            <span style={{ fontWeight: 600, fontSize: 14.5 }}>No deadlines in the next 7 days. You're completely caught up!</span>
+          </div>
+        );
+      }
+
+      return (
+        <div className="card" style={{ padding: 0, overflow: "hidden", marginBottom: 24 }}>
+          <div style={{ 
+            padding: "14px 20px", 
+            background: "var(--accent-light)", 
+            borderBottom: "1.5px solid var(--border)", 
+            display: "flex", 
+            alignItems: "center", 
+            gap: 10 
+          }}>
+            <div style={{ color: "var(--accent)", display: "flex", alignItems: "center" }}>
+              <Icons.Bell />
+            </div>
+            <span style={{ fontWeight: 700, fontSize: 14.5, color: "var(--accent)" }}>Upcoming Deadlines (Next 7 Days)</span>
+          </div>
+          <div style={{ padding: "8px 0" }}>
+            {upcoming.map((t, i) => {
+              const days = daysUntil(t.dueDate);
+              return (
+                <div key={t.id} style={{ 
+                  padding: "12px 20px", 
+                  borderBottom: i < upcoming.length - 1 ? "1px solid var(--border)" : "none", 
+                  display: "flex", 
+                  justifyContent: "space-between", 
+                  alignItems: "center", 
+                  gap: 16 
+                }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span style={{ 
+                      width: 6, 
+                      height: 6, 
+                      borderRadius: "50%", 
+                      background: PRIORITY_COLOR[t.priority] || "#888" 
+                    }} />
+                    <div>
+                      <span style={{ fontWeight: 600, fontSize: 14 }}>{t.title}</span>
+                      {t.subject && <span style={{ fontSize: 12, color: "var(--text-tertiary)", marginLeft: 8 }}>({t.subject})</span>}
+                    </div>
+                  </div>
+                  <DaysChip days={days} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // ─── MAIN APP ─────────────────────────────────────────────────────────────
+    function App() {
+      const [tasks, setTasks] = useState([]);
+      const [user, setUser] = useState(null);
+      const [loading, setLoading] = useState(true);
+      const [modal, setModal] = useState(null); // null | "add" | task object for edit
+      const [filter, setFilter] = useState("all"); // all, pending, in-progress, completed
+      const [typeFilter, setTypeFilter] = useState("all");
+      const [search, setSearch] = useState("");
+      const [activeTab, setActiveTab] = useState("dashboard"); // dashboard | tasks | reminders
+      const [isDark, setIsDark] = useState(() => {
+        const stored = localStorage.getItem("deadline_theme");
+        if (stored) return stored === "dark";
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+      });
+
+      // Apply theme changes to document body
+      useEffect(() => {
+        if (isDark) {
+          document.body.classList.add("dark");
+          localStorage.setItem("deadline_theme", "dark");
+        } else {
+          document.body.classList.remove("dark");
+          localStorage.setItem("deadline_theme", "light");
+        }
+      }, [isDark]);
+
+      const loadData = useCallback(async () => {
+        const [uRes, tRes] = await Promise.all([API.getUser(), API.getTasks()]);
+        if (uRes.success) setUser(uRes.data);
+        if (tRes.success) setTasks(tRes.data);
+        setLoading(false);
+      }, []);
+
+      useEffect(() => { loadData(); }, [loadData]);
+
+      const handleSave = async (form) => {
+        if (modal && modal.id) {
+          const res = await API.updateTask(modal.id, form);
+          if (res.success) setTasks(prev => prev.map(t => t.id === modal.id ? res.data : t));
+        } else {
+          const res = await API.createTask(form);
+          if (res.success) setTasks(prev => [...prev, res.data]);
+        }
+      };
+
+      const handleStatus = async (id, status) => {
+        const res = await API.updateTask(id, { status });
+        if (res.success) setTasks(prev => prev.map(t => t.id === id ? res.data : t));
+      };
+
+      const handleDelete = async (id) => {
+        await API.deleteTask(id);
+        setTasks(prev => prev.filter(t => t.id !== id));
+      };
+
+      const filteredTasks = useMemo(() => {
+        return tasks
+          .filter(t => filter === "all" || t.status === filter)
+          .filter(t => typeFilter === "all" || t.type === typeFilter)
+          .filter(t => !search || 
+            t.title.toLowerCase().includes(search.toLowerCase()) || 
+            (t.subject || "").toLowerCase().includes(search.toLowerCase()) ||
+            (t.description || "").toLowerCase().includes(search.toLowerCase())
+          )
+          .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate));
+      }, [tasks, filter, typeFilter, search]);
+
+      if (loading) return (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100vh", color: "var(--text-secondary)", fontSize: 16, gap: 16 }}>
+          <span style={{ 
+            display: "inline-block", 
+            width: 32, 
+            height: 32, 
+            border: "3.5px solid var(--border)", 
+            borderTopColor: "var(--accent)", 
+            borderRadius: "50%", 
+            animation: "spin 0.8s linear infinite" 
+          }} />
+          <span style={{fontWeight: 500}}>Loading your database dashboard...</span>
+          <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+        </div>
+      );
+
+      return (
+        <div className="app-container">
+          {/* Header */}
+          <div className="app-header">
+            <div className="user-profile">
+              <div className="user-avatar">
+                <Icons.Academic />
+              </div>
+              <div>
+                <h1 style={{ fontSize: 22, color: "var(--text-primary)", display: "flex", alignItems: "center", gap: 8 }}>
+                  DeadlineTrack
+                </h1>
+                <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>
+                  {user?.name} · <span style={{opacity: 0.85}}>{user?.course}</span>
+                </p>
+              </div>
+            </div>
+            
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <button 
+                onClick={() => setIsDark(!isDark)} 
+                className="btn-icon" 
+                title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+                style={{
+                  border: "1.5px solid var(--border)",
+                  borderRadius: "10px",
+                  width: "40px",
+                  height: "40px"
+                }}
+              >
+                {isDark ? <Icons.Sun /> : <Icons.Moon />}
+              </button>
+              
+              <button onClick={() => setModal("add")} className="btn btn-primary" style={{ padding: "10px 18px" }}>
+                <span>+ Add Task</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Navigation Tabs */}
+          <div style={{ marginBottom: 28, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+            <div className="tab-nav">
+              <button className={`tab-button ${activeTab === "dashboard" ? "active" : ""}`} onClick={() => setActiveTab("dashboard")}>Dashboard</button>
+              <button className={`tab-button ${activeTab === "tasks" ? "active" : ""}`} onClick={() => setActiveTab("tasks")}>All Tasks</button>
+              <button className={`tab-button ${activeTab === "reminders" ? "active" : ""}`} onClick={() => setActiveTab("reminders")}>Reminders</button>
+            </div>
+          </div>
+
+          {/* DASHBOARD TAB */}
+          {activeTab === "dashboard" && (
+            <div>
+              <StatsRow tasks={tasks} />
+              
+              <div style={{ marginBottom: 28 }}>
+                <h3 style={{ margin: "0 0 14px", fontSize: 14, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Actionable Reminders</h3>
+                <RemindersPanel tasks={tasks} />
+              </div>
+              
+              <div>
+                <h3 style={{ margin: "0 0 14px", fontSize: 14, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Upcoming Deadlines</h3>
+                <div className="tasks-list">
+                  {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) >= 0)
+                    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+                    .slice(0, 4)
+                    .map(t => (
+                      <TaskCard key={t.id} task={t} onStatusChange={handleStatus} onEdit={setModal} onDelete={handleDelete} />
+                    ))
+                  }
+                  {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) >= 0).length === 0 && (
+                    <div className="card" style={{ color: "var(--text-secondary)", textAlign: "center", padding: "32px 0", fontSize: 14.5 }}>
+                      ✨ Excellent work! No pending tasks left to complete.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ALL TASKS TAB */}
+          {activeTab === "tasks" && (
+            <div>
+              {/* Search + Filters Panel */}
+              <div className="card" style={{ marginBottom: 20, padding: 20 }}>
+                <div style={{ position: "relative", marginBottom: 16 }}>
+                  <span style={{ position: "absolute", left: 14, top: "50%", transform: "translateY(-50%)", color: "var(--text-tertiary)", display: "flex", alignItems: "center" }}>
+                    <Icons.Search />
+                  </span>
+                  <input
+                    value={search}
+                    onChange={e => setSearch(e.target.value)}
+                    placeholder="Search by assignment, project name, course code..."
+                    className="input-field"
+                    style={{ paddingLeft: 42 }}
+                  />
+                </div>
+                
+                <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", width: 65 }}>Status:</span>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {[["all","All"],["pending","Pending"],["in-progress","In Progress"],["completed","Completed"]].map(([v,l]) => (
+                        <button key={v} className={`filter-pill ${filter === v ? "active" : ""}`} onClick={() => setFilter(v)}>{l}</button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", width: 65 }}>Category:</span>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {[["all","All Types"],["assignment","Assignment"],["exam","Exam"],["project","Project"],["quiz","Quiz"]].map(([v,l]) => (
+                        <button key={v} className={`filter-pill ${typeFilter === v ? "active" : ""}`} onClick={() => setTypeFilter(v)}>{l}</button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tasks Render List */}
+              <div className="tasks-list">
+                {filteredTasks.length === 0 ? (
+                  <div className="card" style={{ color: "var(--text-secondary)", textAlign: "center", padding: "40px 0", fontSize: 14.5 }}>
+                    🔍 No tasks match the selected search or filter criteria.
+                  </div>
+                ) : (
+                  filteredTasks.map(t => (
+                    <TaskCard key={t.id} task={t} onStatusChange={handleStatus} onEdit={setModal} onDelete={handleDelete} />
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* REMINDERS TAB */}
+          {activeTab === "reminders" && (
+            <div>
+              <div style={{ marginBottom: 28 }}>
+                <h3 style={{ margin: "0 0 14px", fontSize: 14, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Deadlines This Week</h3>
+                <RemindersPanel tasks={tasks} />
+              </div>
+
+              {/* Overdue */}
+              {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) < 0).length > 0 && (
+                <div style={{ marginBottom: 28 }}>
+                  <h3 style={{ margin: "0 0 14px", fontSize: 14, fontWeight: 700, color: "var(--prio-high)", textTransform: "uppercase", letterSpacing: "0.06em", display: "flex", alignItems: "center", gap: 8 }}>
+                    ⚠️ Overdue Tasks
+                  </h3>
+                  <div className="tasks-list">
+                    {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) < 0).map(t => (
+                      <TaskCard key={t.id} task={t} onStatusChange={handleStatus} onEdit={setModal} onDelete={handleDelete} />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Upcoming 8 to 30 days */}
+              <div>
+                <h3 style={{ margin: "0 0 14px", fontSize: 14, fontWeight: 700, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.06em" }}>Next 30 Days</h3>
+                <div className="tasks-list">
+                  {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) >= 8 && daysUntil(t.dueDate) <= 30)
+                    .sort((a, b) => new Date(a.dueDate) - new Date(b.dueDate))
+                    .map(t => (
+                      <TaskCard key={t.id} task={t} onStatusChange={handleStatus} onEdit={setModal} onDelete={handleDelete} />
+                    ))
+                  }
+                  {tasks.filter(t => t.status !== "completed" && daysUntil(t.dueDate) >= 8 && daysUntil(t.dueDate) <= 30).length === 0 && (
+                    <div className="card" style={{ color: "var(--text-secondary)", textAlign: "center", padding: "32px 0", fontSize: 14.5 }}>
+                      No tasks scheduled in the next 30 days.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Information Guidelines Box */}
+              <div className="card" style={{ marginTop: 32, background: "var(--accent-light)", borderColor: "var(--border)", padding: "20px 24px" }}>
+                <div style={{ fontWeight: 700, fontSize: 14, color: "var(--accent)", marginBottom: 8, display: "flex", alignItems: "center", gap: 8 }}>
+                  🔔 Guide: Deadline Notifications
+                </div>
+                <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13.5, color: "var(--text-secondary)", lineHeight: 1.7 }}>
+                  <li>Tasks due within <strong>2 days</strong> are marked as urgent (red alert status).</li>
+                  <li>Tasks due within <strong>5 days</strong> are marked in amber for caution.</li>
+                  <li>Items scheduled beyond 7 days are tracked in the <em>Next 30 Days</em> timeline.</li>
+                  <li>Toggle task status dropdowns directly from the card interfaces to keep tracking statistics up to date.</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          {/* Task Modal Container */}
+          {modal && (
+            <TaskModal
+              onClose={() => setModal(null)}
+              onSave={handleSave}
+              initial={modal !== "add" ? modal : null}
+            />
+          )}
+        </div>
+      );
+    }
+
+    // Mount App
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
